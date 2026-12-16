@@ -12,7 +12,51 @@
 
 ## 1. Règles de gestion
 
+- RG1: Un utilisateur a un pseudo, un email et un mot de passe. Deux utilisateurs ne peuvent avoir ni le même pseudo, ni le même email.
+- RG2: Un utilisateur a un rôle : membre ou administrateur
+- RG3: La date de création du compte d'un utilisateur est conservée
+- RG4: Une recette est publiée par un membre. Un membre peut publier zéro, une ou plusieurs recettes.
+- RG5: Une recette a un titre, des instructions, un temps de préparation en minutes, un nombre de portions et une difficulté (facile, moyen ou difficile). Sa description et sa photo sont facultatives. Sa date de publication est conservée.
+- RG6: Une recette est rangée dans une et une seule catégorie. Une catégorie peut regrouper zéro, une ou plusieurs recettes.
+- RG7: Une catégorie a un nom, unique, et une description facultative.
+- RG8: Une recette contient un ou plusieurs ingrédients. Un ingrédient peut figurer dans zéro, une ou plusieurs recettes.
+- RG9: Un ingrédient a un nom, unique (catalogue commun).
+- RG10: Pour chaque ingrédient d'une recette, on peut indiquer une quantité et une unité (toutes deux facultatives).
+- RG11: Un utilisateur peut mettre en favori zéro, une ou plusieurs recettes. Une recette peut être en favori chez zéro, un ou plusieurs utilisateurs. Une même recette ne figure qu'une fois dans les favoris d'un utilisateur, et la date d'ajout est conservée.
+- RG12: Un utilisateur peut noter zéro, une ou plusieurs recettes, mais une même recette une seule fois. Une recette peut être notée par zéro, un ou plusieurs utilisateurs. Une note va de 1 à 5, peut être accompagnée d'un commentaire, et sa date est conservée.
+
 ## 2. Dictionnaire de données
+
+| Code          | Libellé                                   | Type             | Taille | Remarque                                                                         |
+| ------------- | ----------------------------------------- | ---------------- | ------ | -------------------------------------------------------------------------------- |
+| username      | Pseudo de l'utilisateur                   | Texte            | 50     | Obligatoire, unique                                                              |
+| email         | Email de l'utilisateur                    | Texte            | 255    | Obligatoire, unique                                                              |
+| password_hash | Mot de passe de l'utilisateur (haché)     | Texte            | 255    | Obligatoire, jamais stocké en clair                                              |
+| role          | Rôle de l'utilisateur                     | Liste de valeurs | —      | Obligatoire : user (membre, par défaut) ou admin (administrateur)                |
+| created_at    | Date de création du compte                | Date et heure    | —      | Obligatoire, renseignée automatiquement                                          |
+| title         | Titre de la recette                       | Texte            | 150    | Obligatoire                                                                      |
+| description   | Description de la recette                 | Texte            | 500    | Facultative                                                                      |
+| instructions  | Instructions de préparation               | Texte long       | —      | Obligatoire                                                                      |
+| prep_time     | Temps de préparation                      | Entier           | —      | En minutes, obligatoire                                                          |
+| servings      | Nombre de portions                        | Entier           | —      | Obligatoire                                                                      |
+| difficulty    | Difficulté de la recette                  | Liste de valeurs | —      | Obligatoire : facile, moyen, difficile                                           |
+| photo         | Photo de la recette                       | Texte            | 255    | Nom du fichier image, facultative                                                |
+| created_at    | Date de publication de la recette         | Date et heure    | —      | Obligatoire, renseignée automatiquement                                          |
+| name          | Nom de la catégorie                       | Texte            | 50     | Obligatoire, unique                                                              |
+| description   | Description de la catégorie               | Texte            | 255    | Facultative                                                                      |
+| name          | Nom de l'ingrédient                       | Texte            | 100    | Obligatoire, unique                                                              |
+| quantity      | Quantité d'un ingrédient dans une recette | Décimal          | —      | Facultative · concerne une recette et un ingrédient                              |
+| unit          | Unité de la quantité                      | Texte            | 20     | Facultative (g, ml, pincée…) · concerne une recette et un ingrédient             |
+| created_at    | Date d'ajout en favori                    | Date et heure    | —      | Obligatoire, renseignée automatiquement · concerne un utilisateur et une recette |
+| score         | Note donnée à une recette                 | Entier           | —      | Obligatoire, de 1 à 5 · concerne un utilisateur et une recette                   |
+| comment       | Commentaire accompagnant la note          | Texte            | 500    | Facultatif · concerne un utilisateur et une recette                              |
+| created_at    | Date de la note                           | Date et heure    | —      | Obligatoire, renseignée automatiquement · concerne un utilisateur et une recette |
+
+### Données calculées :
+
+- Nombre de notes d'une recette -> Compter les notes de la recette
+- Note moyenne d'une recette -> Calculer la moyennes des notes de la recette
+- Nombre de recettes d'une catégorie -> Compter les recettes de la catégorie
 
 ## 3. Modèle conceptuel (MCD)
 
