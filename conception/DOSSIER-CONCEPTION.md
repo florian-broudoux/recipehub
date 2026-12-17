@@ -76,7 +76,41 @@
 
 ## 4. Modèle logique (MLD)
 
+- users (id, username, email, password_hash, role, created_at)
+- recipes (id, title, description, instructions, prep_time, servings, difficulty, photo, created_at, #user_id, #category_id)
+- categories (id, name, description)
+- ingredients (id, name)
+
+### Users
+
+| id  | username | email          | password_hash | role  | created_at       |
+| --- | -------- | -------------- | ------------- | ----- | ---------------- |
+| 1   | maxime   | maxime@mail.fr | …             | admin | 2026-08-12 09:30 |
+| 2   | lea      | lea@mail.fr    | …             | user  | 2026-09-20 14:45 |
+| 3   | nathan   | nathan@mail.fr | …             | user  | 2026-10-08 11:20 |
+
+### Categories
+
+| id  | name     | description                    |
+| --- | -------- | ------------------------------ |
+| 1   | Entrées  | Pour bien commencer le repas   |
+| 2   | Plats    | Des recettes gourmandes        |
+| 3   | Desserts | Pour finir le repas en douceur |
+
+### Recipes
+
+| id  | title                    | description | instructions | prep_time | servings | difficulty | photo      | created_at       | #category_id | #user_id |
+| --- | ------------------------ | ----------- | ------------ | --------- | -------- | ---------- | ---------- | ---------------- | ------------ | -------- |
+| 1   | Salade de chèvre chaud   | ...         | …            | 15        | 4        | facile     | salade.jpg | 2026-09-22 12:15 | 1            | 3        |
+| 2   | Lasagnes à la bolognaise | ...         | …            | 45        | 6        | facile     | ...        | 2026-10-09 19:30 | 2            | 1        |
+| 3   | Fondant au chocolat      | ...         | …            | 40        | 6        | moyen      | ...        | 2026-10-18 16:45 | 3            | 2        |
+
 ## 5. Intégrité référentielle
+
+| Clé étrangère       | Table parente | À la suppression du parent | Justification                                                                                                         |
+| ------------------- | ------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| recipes.category_id | categories    | Refuser                    | Obligatoire (1:1), une recette doit toujours avoir une catégorie, et on ne veut pas supprimer les recettes en cascade |
+| recipes.user_id     | users         | Refuser ou cascade         | Obligatoire (1:1), refuser si on veut que les recettes restent publiées, cascade si on veut supprimer l'ensemble      |
 
 ## 6. Modèle physique (MPD)
 
