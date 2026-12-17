@@ -60,6 +60,20 @@
 
 ## 3. Modèle conceptuel (MCD)
 
+![MCD de RecipeHub](./mcd-recipehub.png)
+
+| Association | Patte 1        | Patte 2      | Type | Phrases                                                                                                        |
+| ----------- | -------------- | ------------ | ---- | -------------------------------------------------------------------------------------------------------------- |
+| publier     | USER (0,N)     | RECIPE (1,1) | 1:N  | Un utilisateur publie zéro, une ou plusieurs recettes. Une recette est publiée par un et un seul utilisateur.  |
+| classer     | CATEGORY (0,N) | RECIPE (1,1) | 1:N  | Une catégorie classe zéro, une ou plusieurs recettes. Une recette est classée dans une et une seule catégorie. |
+
+### Liens et données en attente :
+
+- RG8: Une recette contient des ingrédients
+- RG10: Pour les ingrédients -> quantity et unit
+- RG11: Un utilisateur met des recettes en favori, avec la date d'ajout (created_at)
+- RG12: Un utilisateur note des recettes, avec score, comment et la date de la note (created_at)
+
 ## 4. Modèle logique (MLD)
 
 ## 5. Intégrité référentielle
