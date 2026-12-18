@@ -62,17 +62,25 @@
 
 ![MCD de RecipeHub](./mcd-recipehub.png)
 
-| Association | Patte 1        | Patte 2      | Type | Phrases                                                                                                        |
-| ----------- | -------------- | ------------ | ---- | -------------------------------------------------------------------------------------------------------------- |
-| publier     | USER (0,N)     | RECIPE (1,1) | 1:N  | Un utilisateur publie zéro, une ou plusieurs recettes. Une recette est publiée par un et un seul utilisateur.  |
-| classer     | CATEGORY (0,N) | RECIPE (1,1) | 1:N  | Une catégorie classe zéro, une ou plusieurs recettes. Une recette est classée dans une et une seule catégorie. |
+| Association      | Patte 1        | Patte 2          | Type | Données portées            |
+| ---------------- | -------------- | ---------------- | ---- | -------------------------- | --- |
+| publier          | USER (0,N)     | RECIPE (1,1)     | 1:N  | -                          |
+| classer          | CATEGORY (0,N) | RECIPE (1,1)     | 1:N  | -                          |
+| noter            | USER (0,N)     | RECIPE (0,N)     | N:M  | score, comment, created_at |
+| mettre en favori | USER (0,N)     | RECIPE (0,N)     | N:M  | created_at                 |
+| contenir         | RECIPE (1,N)   | INGREDIENT (0,N) | N:M  | quantity, unit             | ^   |
 
-### Liens et données en attente :
+MLD de Looping :
 
-- RG8: Une recette contient des ingrédients
-- RG10: Pour les ingrédients -> quantity et unit
-- RG11: Un utilisateur met des recettes en favori, avec la date d'ajout (created_at)
-- RG12: Un utilisateur note des recettes, avec score, comment et la date de la note (created_at)
+USER\_ = (id VARCHAR(50), username VARCHAR(50), email VARCHAR(255), password_hash VARCHAR(255), role VARCHAR(50), created_at DATETIME);
+CATEGORY = (id VARCHAR(50), name VARCHAR(50), description VARCHAR(255));
+RECIPE = (id VARCHAR(50), title VARCHAR(150), description VARCHAR(500), instructions TEXT, prep_time INT, servings INT, difficulty VARCHAR(50), photo VARCHAR(255), created_at DATETIME, #id_1, #id_2);
+INGREDIENT = (id VARCHAR(50), name VARCHAR(50));
+contenir = (#id, #id_1, quantity DECIMAL(15,2), unit VARCHAR(20));
+mettre_en_favori = (#id, #id_1, created_at DATETIME);
+noter = (#id, #id_1, score INT, comment VARCHAR(500), created_at DATETIME);
+
+Differences avec le MLD de Looping : Il faut renommer toutes les tables et les clés étrangères.
 
 ## 4. Modèle logique (MLD)
 
@@ -80,6 +88,9 @@
 - recipes (id, title, description, instructions, prep_time, servings, difficulty, photo, created_at, #user_id, #category_id)
 - categories (id, name, description)
 - ingredients (id, name)
+- recipe_ingredients (#recipe_id, #ingredient_id, quantity, unit);
+- favorites (#user_id, #recipe_id, created_at);
+- ratings (#user_id, #recipe_id, score, comment, created_at);
 
 ### Users
 
@@ -105,12 +116,53 @@
 | 2   | Lasagnes à la bolognaise | ...         | …            | 45        | 6        | facile     | ...        | 2026-10-09 19:30 | 2            | 1        |
 | 3   | Fondant au chocolat      | ...         | …            | 40        | 6        | moyen      | ...        | 2026-10-18 16:45 | 3            | 2        |
 
+## ingredients
+
+| id  | name    |
+| --- | ------- |
+| 1   | Sucre   |
+| 2   | Lait    |
+| 3   | Farine  |
+| 4   | Cacao   |
+| 5   | Levure  |
+| 6   | Vanille |
+
+## recipe_ingredients
+
+| #recipe_id | #ingredient_id | quantity | unit |
+| ---------- | -------------- | -------- | ---- |
+| 1          | 1              | 150      | g    |
+| 1          | 3              | 250      | g    |
+| 2          | 2              | 200      | ml   |
+
+## favorites
+
+| #user_id | #recipe_id | created_at       |
+| -------- | ---------- | ---------------- |
+| 1        | 3          | 2026-11-12 18:30 |
+| 2        | 1          | 2026-11-13 12:15 |
+| 3        | 4          | 2026-11-14 20:45 |
+
+## ratings
+
+| #user_id | #recipe_id | score | comment                | created_at       |
+| -------- | ---------- | ----- | ---------------------- | ---------------- |
+| 1        | 2          | 5     | Délicieux, à refaire ! | 2026-11-12 19:00 |
+| 2        | 3          | 4     | Très bonne recette     | 2026-11-13 13:20 |
+| 3        | 1          | 2     | Un peu trop sucré      | 2026-11-14 21:00 |
+
 ## 5. Intégrité référentielle
 
-| Clé étrangère       | Table parente | À la suppression du parent | Justification                                                                                                         |
-| ------------------- | ------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| recipes.category_id | categories    | Refuser                    | Obligatoire (1:1), une recette doit toujours avoir une catégorie, et on ne veut pas supprimer les recettes en cascade |
-| recipes.user_id     | users         | Refuser ou cascade         | Obligatoire (1:1), refuser si on veut que les recettes restent publiées, cascade si on veut supprimer l'ensemble      |
+| Clé étrangère                    | Table parente | À la suppression du parent | Justification                                                                                                         |
+| -------------------------------- | ------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| recipes.category_id              | categories    | Refuser                    | Obligatoire (1:1), une recette doit toujours avoir une catégorie, et on ne veut pas supprimer les recettes en cascade |
+| recipes.user_id                  | users         | Refuser ou cascade         | Obligatoire (1:1), refuser si on veut que les recettes restent publiées, cascade si on veut supprimer l'ensemble      |
+| recipe_ingredients.recipe_id     | recipes       | Cascade                    | On peut supprimer les ingrédients si la recette est supprimée                                                         |
+| recipe_ingredients.ingredient_id | ingredients   | Refuser                    | Il ne faut pas supprimer les ingredients à l'intérieur des recettes                                                   |
+| favorites.user_id                | users         | Cascade                    | On peut supprimer les favoris si le compte est supprimé                                                               |
+| favorites.recipe_id              | recipes       | Cascade                    | On peut supprimer des favoris si la recette est supprimé                                                              |
+| ratings.user_id                  | users         | Cascade                    | On peut enlever les notes si le compte est supprimé                                                                   |
+| ratings.recipe_id                | recipes       | Cascade                    | On peut enlever les notes si la recette est supprimé                                                                  |
 
 ## 6. Modèle physique (MPD)
 
