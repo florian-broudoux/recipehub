@@ -116,7 +116,7 @@ Differences avec le MLD de Looping : Il faut renommer toutes les tables et les c
 | 2   | Lasagnes à la bolognaise | ...         | …            | 45        | 6        | facile     | ...        | 2026-10-09 19:30 | 2            | 1        |
 | 3   | Fondant au chocolat      | ...         | …            | 40        | 6        | moyen      | ...        | 2026-10-18 16:45 | 3            | 2        |
 
-## ingredients
+### Ingredients
 
 | id  | name    |
 | --- | ------- |
@@ -127,7 +127,7 @@ Differences avec le MLD de Looping : Il faut renommer toutes les tables et les c
 | 5   | Levure  |
 | 6   | Vanille |
 
-## recipe_ingredients
+### Recipe_ingredients
 
 | #recipe_id | #ingredient_id | quantity | unit |
 | ---------- | -------------- | -------- | ---- |
@@ -135,7 +135,7 @@ Differences avec le MLD de Looping : Il faut renommer toutes les tables et les c
 | 1          | 3              | 250      | g    |
 | 2          | 2              | 200      | ml   |
 
-## favorites
+### Favorites
 
 | #user_id | #recipe_id | created_at       |
 | -------- | ---------- | ---------------- |
@@ -143,7 +143,7 @@ Differences avec le MLD de Looping : Il faut renommer toutes les tables et les c
 | 2        | 1          | 2026-11-13 12:15 |
 | 3        | 4          | 2026-11-14 20:45 |
 
-## ratings
+### Ratings
 
 | #user_id | #recipe_id | score | comment                | created_at       |
 | -------- | ---------- | ----- | ---------------------- | ---------------- |
@@ -165,6 +165,82 @@ Differences avec le MLD de Looping : Il faut renommer toutes les tables et les c
 | ratings.recipe_id                | recipes       | Cascade                    | On peut enlever les notes si la recette est supprimé                                                                  |
 
 ## 6. Modèle physique (MPD)
+
+### Users
+
+| users         | Type MySQL        | NULL ? | Défaut            | Contraintes                 | Règle |
+| ------------- | ----------------- | ------ | ----------------- | --------------------------- | ----- |
+| id            | INT               | non    | automatique       | PRIMARY KEY, AUTO_INCREMENT | —     |
+| username      | VARCHAR(50)       | non    |                   | UNIQUE                      | RG1   |
+| email         | VARCHAR(255)      | non    |                   | UNIQUE                      | RG1   |
+| password_hash | VARCHAR(255)      | non    |                   |                             | RG1   |
+| role          | ENUM(user, admin) | non    | user              |                             | RG2   |
+| created_at    | DATETIME          | non    | CURRENT_TIMESTAMP |                             | RG3   |
+
+### Ingredients
+
+| ingredients | Type MySQL   | NULL ? | Défaut      | Contraintes                 | Règle |
+| ----------- | ------------ | ------ | ----------- | --------------------------- | ----- |
+| id          | INT          | non    | automatique | PRIMARY KEY, AUTO_INCREMENT | —     |
+| name        | VARCHAR(100) | non    |             | UNIQUE                      | RG9   |
+
+### Categories
+
+| categories  | Type MySQL   | NULL ? | Défaut      | Contraintes                 | Règle |
+| ----------- | ------------ | ------ | ----------- | --------------------------- | ----- |
+| id          | INT          | non    | automatique | PRIMARY KEY, AUTO_INCREMENT | —     |
+| name        | VARCHAR(50)  | non    |             | UNIQUE                      | RG7   |
+| description | VARCHAR(255) | oui    |             |                             | RG7   |
+
+### Recipes
+
+| recipes      | Type MySQL                           | NULL ? | Défaut            | Contraintes                   | Règle |
+| ------------ | ------------------------------------ | ------ | ----------------- | ----------------------------- | ----- |
+| id           | INT                                  | non    | automatique       | PRIMARY KEY, AUTO_INCREMENT   | —     |
+| title        | VARCHAR(150)                         | non    |                   |                               | RG5   |
+| description  | VARCHAR(500)                         | oui    |                   |                               | RG5   |
+| instructions | TEXT                                 | non    |                   |                               | RG5   |
+| prep_time    | INT                                  | non    |                   | en minutes                    | RG5   |
+| servings     | INT                                  | non    | 4                 |                               | RG5   |
+| difficulty   | ENUM('facile', 'moyen', 'difficile') | non    | 'facile'          |                               | RG5   |
+| photo        | VARCHAR(255)                         | oui    |                   | nom du fichier de l'image     | RG5   |
+| created_at   | DATETIME                             | non    | CURRENT_TIMESTAMP |                               | RG5   |
+| user_id      | INT                                  | non    |                   | FOREIGN KEY -> users(id)      | RG4   |
+| categoriy_id | INT                                  | non    |                   | FOREIGN KEY -> categories(id) | RG6   |
+
+### Recipe_ingredients
+
+| recipe_ingredients | Type MySQL   | NULL ? | Défaut | Contraintes                                 | Règle |
+| ------------------ | ------------ | ------ | ------ | ------------------------------------------- | ----- |
+| recipe_id          | INT          | non    |        | PRIMARY KEY, FOREIGN KEY -> recipes(id)     | RG8   |
+| ingredient_id      | INT          | non    |        | PRIMARY KEY, FOREIGN KEY -> ingredients(id) | RG8   |
+| quantity           | DECIMAL(8,2) | oui    |        |                                             | RG10  |
+| unit               | VARCHAR(20)  | oui    |        |                                             | RG10  |
+
+### Favorites
+
+| favorites  | Type MySQL | NULL ? | Défaut            | Contraintes                             | Règle |
+| ---------- | ---------- | ------ | ----------------- | --------------------------------------- | ----- |
+| user_id    | INT        | non    |                   | PRIMARY KEY, FOREIGN KEY -> users(id)   | RG11  |
+| recipe_id  | INT        | non    |                   | PRIMARY KEY, FOREIGN KEY -> recipes(id) | RG11  |
+| created_at | DATETIME   | non    | CURRENT_TIMESTAMP |                                         | RG11  |
+
+### Ratings
+
+| ratings    | Type MySQL   | NULL ? | Défaut            | Contraintes                             | Règle |
+| ---------- | ------------ | ------ | ----------------- | --------------------------------------- | ----- |
+| user_id    | INT          | non    |                   | PRIMARY KEY, FOREIGN KEY -> users(id)   | RG12  |
+| recipe_id  | INT          | non    |                   | PRIMARY KEY, FOREIGN KEY -> recipes(id) | RG12  |
+| score      | TINYINT      | non    |                   | CHECK (score BETWEEN 1 AND 5)           | RG12  |
+| comment    | VARCHAR(500) | oui    |                   |                                         | RG12  |
+| created_at | DATETIME     | non    | CURRENT_TIMESTAMP |                                         | RG12  |
+
+Règles non garanties par la base :
+
+- Format de l'email
+- Mot de passe haché
+- Une recette contient au moins un ingrédient
+- Un utilisateur ne modifie que ses propres recettes
 
 ## 7. Jeu d'essai
 
